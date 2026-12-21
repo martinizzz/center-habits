@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es-MX" data-theme="papel" data-texture="on">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="CENTRO — Cuaderno personal offline-first para sostener los 4 hábitos diarios, bloque de enfoque profundo y cierre nocturno." />
+  <meta name="theme-color" content="#FBF9F4" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CENTRO" />
+
+  <title>CENTRO — Cuaderno de hábitos</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <div class="desk">
+    <div class="sheet" id="appSheet">
+      <!-- Portadilla -->
+      <header class="masthead" id="masthead">
+        <div class="masthead-left">
+          <div class="brand-row">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <h1 class="brand">CENTRO</h1>
+          </div>
+          <p class="folio-subtitle" id="mastheadDate">Cuaderno diario</p>
+        </div>
+        <div class="masthead-controls">
+          <button type="button" class="text-btn" id="btnToggleTheme" aria-label="Cambiar paleta Papel o Noche">
+            <span id="labelTheme">Noche</span>
+          </button>
+          <span class="sep" aria-hidden="true">·</span>
+          <button type="button" class="text-btn" id="btnToggleTexture" aria-label="Activar o desactivar textura de papel">
+            <span id="labelTexture">Textura</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Índice de libro -->
+      <nav class="book-index" id="bookIndex" aria-label="Secciones del cuaderno">
+        <button type="button" class="index-tab is-active" data-tab="hoy">Hoy</button>
+        <button type="button" class="index-tab" data-tab="enfoque">Enfoque</button>
+        <button type="button" class="index-tab" data-tab="cierre">Cierre</button>
+        <button type="button" class="index-tab" data-tab="registro">Registro</button>
+        <button type="button" class="index-tab" data-tab="archivo">Archivo</button>
+      </nav>
+
+      <main class="sheet-body">
+        <!-- ===================== HOY ===================== -->
+        <section class="tab-panel is-active" id="panel-hoy" aria-label="Folio diario">
+          <div class="folio-bar">
+            <div class="folio-nav">
+              <button type="button" class="icon-btn" id="btnPrevDay" aria-label="Día anterior">←</button>
+              <button type="button" class="folio-current" id="btnGoToday" title="Volver a hoy">
+                <span class="folio-weekday" id="hoyWeekday">Domingo</span>
+                <span class="folio-date" id="hoyDateText">20 dic 2026</span>
+              </button>
+              <button type="button" class="icon-btn" id="btnNextDay" aria-label="Día siguiente">→</button>
+            </div>
+            <div class="folio-score mono" id="hoyScore">0 / 4</div>
+          </div>
+
+          <div class="continuity-notice" id="continuityNotice" hidden>
+            <span class="notice-glyph" aria-hidden="true">✕</span>
+            <p id="continuityText"></p>
+          </div>
+
+          <div class="section-block">
+            <div class="section-head">
+              <h2 class="section-title">Prioridades del folio</h2>
+              <span class="section-meta mono">1 principal · 2 secundarias</span>
+            </div>
+            <ul class="ruled-list" id="hoyPriorities"></ul>
+          </div>
+
+          <div class="section-block">
+            <div class="section-head">
+              <h2 class="section-title">Los cuatro pilares</h2>
+              <span class="section-meta mono glyph-legend">
+                <span>○ pend</span>
+                <span>◐ piso</span>
+                <span>● estándar</span>
+              </span>
+            </div>
+            <div class="ledger" id="hoyLedger"></div>
+          </div>
+
+          <p class="quiet-footnote">
+            Toca el glifo de cada renglón para alternar estado. Regla única: un mal día se permite; dos seguidos no.
+          </p>
+        </section>
+
+        <!-- ===================== ENFOQUE ===================== -->
+        <section class="tab-panel" id="panel-enfoque" aria-label="Bloque de enfoque">
+          <div class="focus-stage" id="focusStage">
+            <div class="focus-top-meta">
+              <span class="section-meta mono" id="focusDateMeta">Bloque diario</span>
+              <button type="button" class="text-btn" id="btnReadingMode">Modo lectura</button>
+            </div>
+
+            <div class="focus-task-wrap">
+              <label for="focusTaskInput" class="small-label">Una sola tarea de alto impacto</label>
+              <input
+                type="text"
+                id="focusTaskInput"
+                class="ruled-input focus-task-input"
+                placeholder="Escribe tu Prioridad #1 para este bloque…"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="timer-display">
+              <div class="timer-clock mono" id="timerClock">90:00</div>
+              <div class="timer-thread" aria-hidden="true">
+                <div class="timer-thread-fill" id="timerThreadFill"></div>
+              </div>
+              <p class="timer-status" id="timerStatus">Listo para iniciar · Estándar 90 min / Piso 25 min</p>
+            </div>
+
+            <div class="focus-presets" id="focusPresets" role="group" aria-label="Duración del bloque">
+              <button type="button" class="preset-btn is-active" data-min="90">90 min</button>
+              <button type="button" class="preset-btn" data-min="45">45 min</button>
+              <button type="button" class="preset-btn" data-min="25">25 min</button>
+              <button type="button" class="preset-btn" data-min="15">15 min</button>
+              <button type="button" class="preset-btn" data-min="10">10 min</button>
+            </div>
+
+            <div class="focus-actions">
+              <button type="button" class="btn-primary" id="btnTimerToggle">Iniciar bloque</button>
+              <button type="button" class="btn-quiet" id="btnTimerReset">Reiniciar</button>
+              <button type="button" class="btn-quiet" id="btnTimerLog">Registrar en Hoy</button>
+            </div>
+
+            <p class="focus-hint mono" id="focusHint">Espacio: iniciar / pausar · Esc: salir de modo lectura</p>
+
+            <div class="margin-notes" id="marginNotes">
+              <div class="section-head">
+                <h2 class="section-title">Apunte al margen</h2>
+                <span class="section-meta mono">Estaciona ideas sin romper el bloque</span>
+              </div>
+              <form class="inline-form" id="parkThoughtForm">
+                <input
+                  type="text"
+                  id="parkThoughtInput"
+                  class="ruled-input"
+                  placeholder="Surgió un pendiente o idea… escríbelo y sigue"
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn-quiet">Anotar</button>
+              </form>
+              <ul class="ruled-list compact-list" id="parkedNotesList"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================== CIERRE ===================== -->
+        <section class="tab-panel" id="panel-cierre" aria-label="Cierre nocturno">
+          <div class="section-block">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Tres prioridades para mañana</h2>
+                <p class="section-sub" id="tomorrowLabel">Sincronizadas con el folio de mañana</p>
+              </div>
+              <button type="button" class="btn-quiet" id="btnMarkCierre">Marcar cierre</button>
+            </div>
+            <div class="priority-editor">
+              <div class="editor-row">
+                <span class="editor-num mono">1.</span>
+                <input type="text" class="ruled-input" id="cierreP1" placeholder="Obligatoria — tu bloque de 90 min de mañana" autocomplete="off" />
+              </div>
+              <div class="editor-row">
+                <span class="editor-num mono">2.</span>
+                <input type="text" class="ruled-input" id="cierreP2" placeholder="Secundaria" autocomplete="off" />
+              </div>
+              <div class="editor-row">
+                <span class="editor-num mono">3.</span>
+                <input type="text" class="ruled-input" id="cierreP3" placeholder="Secundaria" autocomplete="off" />
+              </div>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-head">
+              <h2 class="section-title">Vaciado mental</h2>
+              <span class="section-meta mono">Dos columnas · cero ruido</span>
+            </div>
+
+            <div class="dump-columns">
+              <div class="dump-col">
+                <h3 class="col-title">Esta semana</h3>
+                <form class="inline-form" id="dumpWeekForm">
+                  <input type="text" id="dumpWeekInput" class="ruled-input" placeholder="Frente que sí resuelves esta semana" autocomplete="off" />
+                  <button type="submit" class="btn-quiet">+</button>
+                </form>
+                <ul class="ruled-list compact-list" id="dumpWeekList"></ul>
+              </div>
+
+              <div class="dump-col">
+                <h3 class="col-title">Estacionado</h3>
+                <form class="inline-form" id="dumpParkedForm">
+                  <input type="text" id="dumpParkedInput" class="ruled-input" placeholder="Pospuesto a propósito" autocomplete="off" />
+                  <button type="submit" class="btn-quiet">+</button>
+                </form>
+                <ul class="ruled-list compact-list" id="dumpParkedList"></ul>
+              </div>
+            </div>
+          </div>
+
+          <p class="quiet-footnote">
+            Despeja tu escritorio físico, escribe lo que te ronda y deja el celular cargando lejos de la cama.
+          </p>
+        </section>
+
+        <!-- ===================== REGISTRO ===================== -->
+        <section class="tab-panel" id="panel-registro" aria-label="Registro de 14 días">
+          <div class="kpi-strip">
+            <div class="kpi-item">
+              <span class="kpi-value mono" id="kpiConsistency">0%</span>
+              <span class="kpi-label">Constancia 14 días</span>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-value mono" id="kpiStandards">0</span>
+              <span class="kpi-label">Estándares (●)</span>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-value mono" id="kpiStreak">0</span>
+              <span class="kpi-label">Días ≥ 3/4</span>
+            </div>
+            <div class="kpi-item">
+              <span class="kpi-value mono" id="kpiFocusMin">0</span>
+              <span class="kpi-label">Min enfoque (14d)</span>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-head">
+              <h2 class="section-title">Matriz de 14 días</h2>
+              <span class="section-meta mono">Toca cualquier casilla para corregir</span>
+            </div>
+            <div class="matrix-scroll">
+              <table class="matrix-table" id="matrixTable">
+                <thead id="matrixHead"></thead>
+                <tbody id="matrixBody"></tbody>
+              </table>
+            </div>
+            <p class="quiet-footnote">
+              Leyenda: <span class="mono">○</span> pendiente · <span class="mono">◐</span> piso mínimo · <span class="mono">●</span> estándar · <span class="mono glyph-warn">✕</span> dos días seguidos sin cumplir.
+            </p>
+          </div>
+
+          <div class="section-block">
+            <div class="section-head">
+              <h2 class="section-title">Secuencia de reseteo (5 pasos)</h2>
+              <span class="section-meta mono" id="resetProgressMeta">0 / 5</span>
+            </div>
+            <ol class="reset-list" id="resetStepsList"></ol>
+          </div>
+        </section>
+
+        <!-- ===================== ARCHIVO ===================== -->
+        <section class="tab-panel" id="panel-archivo" aria-label="Archivo y colofón">
+          <div class="section-block">
+            <div class="section-head">
+              <h2 class="section-title">Preferencias del cuaderno</h2>
+            </div>
+            <div class="setting-rows">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Paleta visual</div>
+                  <div class="setting-desc">Alterna entre hoja crema (Papel) y lectura nocturna (Noche).</div>
+                </div>
+                <button type="button" class="btn-quiet" id="btnArchiveTheme">Cambiar a Noche</button>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Textura de papel</div>
+                  <div class="setting-desc">Grano sutil de algodón sobre la hoja.</div>
+                </div>
+                <button type="button" class="btn-quiet" id="btnArchiveTexture">Activada</button>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Campana al cerrar bloque</div>
+                  <div class="setting-desc">Tono sintetizado localmente (Web Audio API).</div>
+                </div>
+                <button type="button" class="btn-quiet" id="btnArchiveSound">Activada</button>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Mantener pantalla activa</div>
+                  <div class="setting-desc">Usa Screen Wake Lock mientras corre el reloj.</div>
+                </div>
+                <button type="button" class="btn-quiet" id="btnArchiveWake">Activado</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-block">
+            <div class="section-head">
+              <h2 class="section-title">Respaldo y datos</h2>
+            </div>
+            <p class="setting-desc block-desc">
+              Todos tus registros se guardan de forma local en este navegador y dominio. Si cambias de dispositivo, exporta tu archivo JSON e impórtalo allá.
+            </p>
+            <div class="action-row">
+              <button type="button" class="btn-quiet" id="btnExportJson">Exportar JSON</button>
+              <label class="btn-quiet file-label" for="inputImportJson">Importar JSON</label>
+              <input type="file" id="inputImportJson" accept=".json,application/json" hidden />
+            </div>
+
+            <div class="confirm-area">
+              <button type="button" class="btn-quiet" id="btnSeedData">Cargar ejemplo (7 días)</button>
+              <button type="button" class="btn-quiet btn-danger" id="btnResetAll">Reiniciar cuaderno</button>
+            </div>
+            <div class="inline-confirm" id="inlineConfirm" hidden>
+              <p id="inlineConfirmText"></p>
+              <div class="action-row">
+                <button type="button" class="btn-primary" id="btnConfirmYes">Confirmar</button>
+                <button type="button" class="btn-quiet" id="btnConfirmNo">Cancelar</button>
+              </div>
+            </div>
+            <p class="status-line mono" id="archiveStatus" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="section-block">
+            <div class="section-head">
+              <h2 class="section-title">Instalación offline (PWA)</h2>
+            </div>
+            <dl class="colophon-dl">
+              <div>
+                <dt>Modo actual</dt>
+                <dd class="mono" id="pwaDisplayMode">Navegador</dd>
+              </div>
+              <div>
+                <dt>Service Worker</dt>
+                <dd class="mono" id="pwaSwStatus">Comprobando…</dd>
+              </div>
+              <div>
+                <dt>Origen seguro</dt>
+                <dd class="mono" id="pwaSecureStatus">—</dd>
+              </div>
+            </dl>
+            <div class="action-row">
+              <button type="button" class="btn-primary" id="btnInstallPwa" hidden>Instalar CENTRO</button>
+              <a class="btn-quiet" href="./manifest.webmanifest" download="manifest.webmanifest">Descargar manifest.webmanifest</a>
+              <a class="btn-quiet" href="./sw.js" download="sw.js">Descargar sw.js</a>
+            </div>
+          </div>
+
+          <footer class="colophon">
+            <p><strong>CENTRO</strong> — Cuaderno de enfoque y continuidad.</p>
+            <p>Tipografía del sistema · Sin servidores · Sin rastreadores · 100% local.</p>
+          </footer>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Notificación discreta en tinta -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
