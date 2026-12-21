@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="CENTRO — Cuaderno personal offline-first para sostener los 4 hábitos diarios, bloque de enfoque profundo y cierre nocturno." />
+  <meta name="description" content="CENTRO — Cuaderno personal offline-first para sostener los 4 hábitos diarios, agenda ligera, bloque de enfoque profundo y cierre nocturno." />
   <meta name="theme-color" content="#FBF9F4" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -33,6 +33,10 @@
           <p class="folio-subtitle" id="mastheadDate">Cuaderno diario</p>
         </div>
         <div class="masthead-controls">
+          <button type="button" class="text-btn" id="btnOpenHelp" aria-label="Abrir guía y atajos de teclado" title="Guía y atajos (?)">
+            Guía
+          </button>
+          <span class="sep" aria-hidden="true">·</span>
           <button type="button" class="text-btn" id="btnToggleTheme" aria-label="Cambiar paleta Papel o Noche">
             <span id="labelTheme">Noche</span>
           </button>
@@ -44,27 +48,42 @@
       </header>
 
       <!-- Índice de libro -->
-      <nav class="book-index" id="bookIndex" aria-label="Secciones del cuaderno">
-        <button type="button" class="index-tab is-active" data-tab="hoy">Hoy</button>
-        <button type="button" class="index-tab" data-tab="enfoque">Enfoque</button>
-        <button type="button" class="index-tab" data-tab="cierre">Cierre</button>
-        <button type="button" class="index-tab" data-tab="registro">Registro</button>
-        <button type="button" class="index-tab" data-tab="archivo">Archivo</button>
+      <nav class="book-index" id="bookIndex" role="tablist" aria-label="Secciones del cuaderno">
+        <button type="button" class="index-tab is-active" role="tab" aria-selected="true" aria-controls="panel-hoy" id="tab-hoy" data-tab="hoy">Hoy</button>
+        <button type="button" class="index-tab" role="tab" aria-selected="false" aria-controls="panel-enfoque" id="tab-enfoque" data-tab="enfoque">
+          Enfoque<span class="tab-live-dot" id="focusLiveDot" hidden aria-label="Reloj activo"></span>
+        </button>
+        <button type="button" class="index-tab" role="tab" aria-selected="false" aria-controls="panel-cierre" id="tab-cierre" data-tab="cierre">Cierre</button>
+        <button type="button" class="index-tab" role="tab" aria-selected="false" aria-controls="panel-registro" id="tab-registro" data-tab="registro">Registro</button>
+        <button type="button" class="index-tab" role="tab" aria-selected="false" aria-controls="panel-archivo" id="tab-archivo" data-tab="archivo">Archivo</button>
       </nav>
 
       <main class="sheet-body">
         <!-- ===================== HOY ===================== -->
-        <section class="tab-panel is-active" id="panel-hoy" aria-label="Folio diario">
+        <section class="tab-panel is-active" id="panel-hoy" role="tabpanel" aria-labelledby="tab-hoy">
           <div class="folio-bar">
             <div class="folio-nav">
-              <button type="button" class="icon-btn" id="btnPrevDay" aria-label="Día anterior">←</button>
-              <button type="button" class="folio-current" id="btnGoToday" title="Volver a hoy">
-                <span class="folio-weekday" id="hoyWeekday">Domingo</span>
+              <button type="button" class="icon-btn" id="btnPrevDay" aria-label="Día anterior" title="Día anterior (←)">←</button>
+              <button type="button" class="folio-current" id="btnOpenCalendar" aria-label="Abrir calendario y buscador de folios" title="Ver calendario y buscar folios">
+                <span class="folio-weekday-row">
+                  <span class="folio-weekday" id="hoyWeekday">Domingo</span>
+                  <span class="folio-cal-glyph mono" aria-hidden="true">▾</span>
+                </span>
                 <span class="folio-date" id="hoyDateText">20 dic 2026</span>
               </button>
-              <button type="button" class="icon-btn" id="btnNextDay" aria-label="Día siguiente">→</button>
+              <button type="button" class="icon-btn" id="btnNextDay" aria-label="Día siguiente" title="Día siguiente (→)">→</button>
             </div>
-            <div class="folio-score mono" id="hoyScore">0 / 4</div>
+            <div class="folio-right">
+              <button type="button" class="folio-today-btn mono" id="btnGoToday" hidden>Ir a hoy</button>
+              <div class="folio-score-wrap" title="Pilares cumplidos hoy">
+                <div class="folio-score mono" id="hoyScore">0 / 4</div>
+                <div class="folio-score-sub mono" id="hoyScoreDetail">0● · 0◐</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="folio-thread" aria-hidden="true">
+            <div class="folio-thread-fill" id="hoyThreadFill"></div>
           </div>
 
           <div class="continuity-notice" id="continuityNotice" hidden>
@@ -72,14 +91,28 @@
             <p id="continuityText"></p>
           </div>
 
+          <!-- Prioridades -->
           <div class="section-block">
             <div class="section-head">
               <h2 class="section-title">Prioridades del folio</h2>
-              <span class="section-meta mono">1 principal · 2 secundarias</span>
+              <span class="section-meta mono">Toca un renglón para editar</span>
             </div>
             <ul class="ruled-list" id="hoyPriorities"></ul>
           </div>
 
+          <!-- Agenda del día -->
+          <div class="section-block">
+            <div class="section-head">
+              <div class="section-title-group">
+                <h2 class="section-title">Agenda del día</h2>
+                <span class="section-meta mono" id="hoyEventsCount">0 bloques</span>
+              </div>
+              <button type="button" class="text-btn mono" id="btnAddEvent">+ Compromiso</button>
+            </div>
+            <ul class="ruled-list compact-list" id="hoyEventsList"></ul>
+          </div>
+
+          <!-- Cuatro pilares -->
           <div class="section-block">
             <div class="section-head">
               <h2 class="section-title">Los cuatro pilares</h2>
@@ -92,13 +125,27 @@
             <div class="ledger" id="hoyLedger"></div>
           </div>
 
+          <!-- Nota rápida del folio -->
+          <div class="section-block">
+            <div class="section-head">
+              <h2 class="section-title">Nota del folio</h2>
+              <span class="section-meta mono" id="hoyNoteSaved">Auto-guardado local</span>
+            </div>
+            <textarea
+              id="hoyNoteInput"
+              class="ruled-textarea"
+              rows="2"
+              placeholder="Anota contexto, aprendizaje, energía o algo importante de este día…"
+            ></textarea>
+          </div>
+
           <p class="quiet-footnote">
-            Toca el glifo de cada renglón para alternar estado. Regla única: un mal día se permite; dos seguidos no.
+            Toca el glifo para alternar estado o la etiqueta para elegirlo directo. Regla única: un mal día se permite; dos seguidos no.
           </p>
         </section>
 
         <!-- ===================== ENFOQUE ===================== -->
-        <section class="tab-panel" id="panel-enfoque" aria-label="Bloque de enfoque">
+        <section class="tab-panel" id="panel-enfoque" role="tabpanel" aria-labelledby="tab-enfoque">
           <div class="focus-stage" id="focusStage">
             <div class="focus-top-meta">
               <span class="section-meta mono" id="focusDateMeta">Bloque diario</span>
@@ -114,9 +161,11 @@
                 placeholder="Escribe tu Prioridad #1 para este bloque…"
                 autocomplete="off"
               />
+              <div class="focus-task-chips" id="focusTaskChips" aria-label="Elegir prioridad del folio"></div>
             </div>
 
             <div class="timer-display">
+              <div class="timer-mode-tag mono" id="timerModeTag" hidden>Descanso breve</div>
               <div class="timer-clock mono" id="timerClock">90:00</div>
               <div class="timer-thread" aria-hidden="true">
                 <div class="timer-thread-fill" id="timerThreadFill"></div>
@@ -129,7 +178,8 @@
               <button type="button" class="preset-btn" data-min="45">45 min</button>
               <button type="button" class="preset-btn" data-min="25">25 min</button>
               <button type="button" class="preset-btn" data-min="15">15 min</button>
-              <button type="button" class="preset-btn" data-min="10">10 min</button>
+              <button type="button" class="preset-btn" data-min="5" data-mode="break">Descanso 5m</button>
+              <button type="button" class="preset-btn" id="btnCustomTimer">Otro…</button>
             </div>
 
             <div class="focus-actions">
@@ -157,18 +207,26 @@
               </form>
               <ul class="ruled-list compact-list" id="parkedNotesList"></ul>
             </div>
+
+            <div class="focus-history-block" id="focusHistoryBlock" hidden>
+              <div class="section-head">
+                <h2 class="section-title">Bloques registrados hoy</h2>
+                <span class="section-meta mono" id="focusHistoryTotal">0 min</span>
+              </div>
+              <ul class="ruled-list compact-list" id="focusHistoryList"></ul>
+            </div>
           </div>
         </section>
 
         <!-- ===================== CIERRE ===================== -->
-        <section class="tab-panel" id="panel-cierre" aria-label="Cierre nocturno">
+        <section class="tab-panel" id="panel-cierre" role="tabpanel" aria-labelledby="tab-cierre">
           <div class="section-block">
             <div class="section-head">
               <div>
                 <h2 class="section-title">Tres prioridades para mañana</h2>
                 <p class="section-sub" id="tomorrowLabel">Sincronizadas con el folio de mañana</p>
               </div>
-              <button type="button" class="btn-quiet" id="btnMarkCierre">Marcar cierre</button>
+              <button type="button" class="text-btn mono" id="btnPullUnfinished" hidden>Traer pendientes de hoy</button>
             </div>
             <div class="priority-editor">
               <div class="editor-row">
@@ -184,29 +242,47 @@
                 <input type="text" class="ruled-input" id="cierreP3" placeholder="Secundaria" autocomplete="off" />
               </div>
             </div>
+
+            <div class="cierre-status-bar">
+              <div>
+                <div class="setting-name">Estado del cierre de hoy</div>
+                <div class="setting-desc" id="cierreHintText">Escribe al menos 1 prioridad para el piso mínimo, o las 3 para el estándar.</div>
+              </div>
+              <div class="segmented-state" id="cierreStateControl" role="group" aria-label="Estado del cierre de hoy">
+                <button type="button" class="seg-btn" data-cierre-state="0">○ Pend.</button>
+                <button type="button" class="seg-btn" data-cierre-state="1">◐ Piso</button>
+                <button type="button" class="seg-btn" data-cierre-state="2">● Estándar</button>
+              </div>
+            </div>
           </div>
 
           <div class="section-block">
             <div class="section-head">
               <h2 class="section-title">Vaciado mental</h2>
-              <span class="section-meta mono">Dos columnas · cero ruido</span>
+              <span class="section-meta mono">Toca un texto para editar · ↑ para priorizar</span>
             </div>
 
             <div class="dump-columns">
               <div class="dump-col">
-                <h3 class="col-title">Esta semana</h3>
+                <div class="col-head">
+                  <h3 class="col-title">Esta semana <span class="mono col-count" id="dumpWeekCount">(0)</span></h3>
+                  <button type="button" class="text-btn col-clear-btn mono" id="btnClearWeekDone" hidden>Limpiar hechos</button>
+                </div>
                 <form class="inline-form" id="dumpWeekForm">
                   <input type="text" id="dumpWeekInput" class="ruled-input" placeholder="Frente que sí resuelves esta semana" autocomplete="off" />
-                  <button type="submit" class="btn-quiet">+</button>
+                  <button type="submit" class="btn-quiet" aria-label="Agregar a esta semana">+</button>
                 </form>
                 <ul class="ruled-list compact-list" id="dumpWeekList"></ul>
               </div>
 
               <div class="dump-col">
-                <h3 class="col-title">Estacionado</h3>
+                <div class="col-head">
+                  <h3 class="col-title">Estacionado <span class="mono col-count" id="dumpParkedCount">(0)</span></h3>
+                  <button type="button" class="text-btn col-clear-btn mono" id="btnClearParkedDone" hidden>Limpiar hechos</button>
+                </div>
                 <form class="inline-form" id="dumpParkedForm">
                   <input type="text" id="dumpParkedInput" class="ruled-input" placeholder="Pospuesto a propósito" autocomplete="off" />
-                  <button type="submit" class="btn-quiet">+</button>
+                  <button type="submit" class="btn-quiet" aria-label="Agregar a estacionado">+</button>
                 </form>
                 <ul class="ruled-list compact-list" id="dumpParkedList"></ul>
               </div>
@@ -219,7 +295,7 @@
         </section>
 
         <!-- ===================== REGISTRO ===================== -->
-        <section class="tab-panel" id="panel-registro" aria-label="Registro de 14 días">
+        <section class="tab-panel" id="panel-registro" role="tabpanel" aria-labelledby="tab-registro">
           <div class="kpi-strip">
             <div class="kpi-item">
               <span class="kpi-value mono" id="kpiConsistency">0%</span>
@@ -242,17 +318,26 @@
           <div class="section-block">
             <div class="section-head">
               <h2 class="section-title">Matriz de 14 días</h2>
-              <span class="section-meta mono">Toca cualquier casilla para corregir</span>
+              <span class="section-meta mono">Toca una casilla para ajustar o ver el día</span>
             </div>
             <div class="matrix-scroll">
               <table class="matrix-table" id="matrixTable">
                 <thead id="matrixHead"></thead>
                 <tbody id="matrixBody"></tbody>
+                <tfoot id="matrixFoot"></tfoot>
               </table>
             </div>
             <p class="quiet-footnote">
               Leyenda: <span class="mono">○</span> pendiente · <span class="mono">◐</span> piso mínimo · <span class="mono">●</span> estándar · <span class="mono glyph-warn">✕</span> dos días seguidos sin cumplir.
             </p>
+          </div>
+
+          <div class="section-block">
+            <div class="section-head">
+              <h2 class="section-title">Balance por pilar (14 días)</h2>
+              <span class="section-meta mono">● estándar + ◐ piso</span>
+            </div>
+            <div class="pillar-bars" id="pillarBars"></div>
           </div>
 
           <div class="section-block">
@@ -265,7 +350,7 @@
         </section>
 
         <!-- ===================== ARCHIVO ===================== -->
-        <section class="tab-panel" id="panel-archivo" aria-label="Archivo y colofón">
+        <section class="tab-panel" id="panel-archivo" role="tabpanel" aria-labelledby="tab-archivo">
           <div class="section-block">
             <div class="section-head">
               <h2 class="section-title">Preferencias del cuaderno</h2>
@@ -299,6 +384,13 @@
                 </div>
                 <button type="button" class="btn-quiet" id="btnArchiveWake">Activado</button>
               </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Guía y atajos de teclado</div>
+                  <div class="setting-desc">Repasa glifos, flujo diario y teclas rápidas.</div>
+                </div>
+                <button type="button" class="btn-quiet" id="btnArchiveHelp">Ver guía</button>
+              </div>
             </div>
           </div>
 
@@ -307,10 +399,11 @@
               <h2 class="section-title">Respaldo y datos</h2>
             </div>
             <p class="setting-desc block-desc">
-              Todos tus registros se guardan de forma local en este navegador y dominio. Si cambias de dispositivo, exporta tu archivo JSON e impórtalo allá.
+              Todos tus registros se guardan de forma local en este navegador y dominio. Exporta un JSON para respaldar o un resumen legible en Markdown para archivarlo o imprimirlo.
             </p>
             <div class="action-row">
               <button type="button" class="btn-quiet" id="btnExportJson">Exportar JSON</button>
+              <button type="button" class="btn-quiet" id="btnExportMd">Exportar resumen (.md)</button>
               <label class="btn-quiet file-label" for="inputImportJson">Importar JSON</label>
               <input type="file" id="inputImportJson" accept=".json,application/json" hidden />
             </div>
@@ -318,13 +411,6 @@
             <div class="confirm-area">
               <button type="button" class="btn-quiet" id="btnSeedData">Cargar ejemplo (7 días)</button>
               <button type="button" class="btn-quiet btn-danger" id="btnResetAll">Reiniciar cuaderno</button>
-            </div>
-            <div class="inline-confirm" id="inlineConfirm" hidden>
-              <p id="inlineConfirmText"></p>
-              <div class="action-row">
-                <button type="button" class="btn-primary" id="btnConfirmYes">Confirmar</button>
-                <button type="button" class="btn-quiet" id="btnConfirmNo">Cancelar</button>
-              </div>
             </div>
             <p class="status-line mono" id="archiveStatus" role="status" aria-live="polite"></p>
           </div>
@@ -363,8 +449,276 @@
     </div>
   </div>
 
-  <!-- Notificación discreta en tinta -->
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <!-- ===================== MODALES EDITORIALES ===================== -->
+
+  <!-- Modal: Confirmación reutilizable -->
+  <div class="modal-backdrop" id="modalConfirm" hidden aria-hidden="true">
+    <div class="modal-sheet modal-compact" role="dialog" aria-modal="true" aria-labelledby="modalConfirmTitle" aria-describedby="modalConfirmBody">
+      <header class="modal-head">
+        <div>
+          <p class="modal-kicker mono" id="modalConfirmKicker">Confirmación</p>
+          <h2 class="modal-title" id="modalConfirmTitle">Confirmar acción</h2>
+        </div>
+        <button type="button" class="modal-close" data-modal-close aria-label="Cerrar">×</button>
+      </header>
+      <div class="modal-body">
+        <p class="modal-text" id="modalConfirmBody"></p>
+        <div class="modal-meta-box" id="modalConfirmExtra" hidden></div>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" class="btn-quiet" id="btnModalConfirmCancel">Cancelar</button>
+        <button type="button" class="btn-primary" id="btnModalConfirmOk">Confirmar</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Modal: Compromiso / Bloque de agenda -->
+  <div class="modal-backdrop" id="modalEvent" hidden aria-hidden="true">
+    <form class="modal-sheet modal-compact" id="eventForm" role="dialog" aria-modal="true" aria-labelledby="modalEventTitle">
+      <header class="modal-head">
+        <div>
+          <p class="modal-kicker mono" id="modalEventDateKicker">Agenda del folio</p>
+          <h2 class="modal-title" id="modalEventTitle">Nuevo compromiso</h2>
+        </div>
+        <button type="button" class="modal-close" data-modal-close aria-label="Cerrar">×</button>
+      </header>
+      <div class="modal-body modal-form-stack">
+        <label class="modal-field">
+          <span class="small-label">Título o bloque</span>
+          <input type="text" class="ruled-input" id="eventTitleInput" placeholder="Ej. Revisión semanal, cita médica, llamada…" autocomplete="off" required />
+        </label>
+        <div class="modal-field-row">
+          <label class="modal-field">
+            <span class="small-label">Hora (opcional)</span>
+            <input type="time" class="ruled-input mono" id="eventTimeInput" />
+          </label>
+          <button type="button" class="btn-quiet btn-clear-time" id="btnEventClearTime">Sin hora</button>
+        </div>
+        <label class="modal-field">
+          <span class="small-label">Nota breve (opcional)</span>
+          <input type="text" class="ruled-input" id="eventNoteInput" placeholder="Lugar, enlace o detalle rápido" autocomplete="off" />
+        </label>
+      </div>
+      <footer class="modal-foot modal-foot-split">
+        <button type="button" class="btn-quiet btn-danger" id="btnEventDelete" hidden>Eliminar</button>
+        <div class="modal-foot-right">
+          <button type="button" class="btn-quiet" data-modal-close>Cancelar</button>
+          <button type="submit" class="btn-primary" id="btnEventSave">Guardar</button>
+        </div>
+      </footer>
+    </form>
+  </div>
+
+  <!-- Modal: Editar texto (prioridad / vaciado mental) -->
+  <div class="modal-backdrop" id="modalEditItem" hidden aria-hidden="true">
+    <form class="modal-sheet modal-compact" id="editItemForm" role="dialog" aria-modal="true" aria-labelledby="modalEditItemTitle">
+      <header class="modal-head">
+        <div>
+          <p class="modal-kicker mono" id="modalEditItemKicker">Editar apunte</p>
+          <h2 class="modal-title" id="modalEditItemTitle">Editar renglón</h2>
+        </div>
+        <button type="button" class="modal-close" data-modal-close aria-label="Cerrar">×</button>
+      </header>
+      <div class="modal-body modal-form-stack">
+        <label class="modal-field">
+          <span class="small-label" id="editItemLabel">Texto</span>
+          <input type="text" class="ruled-input" id="editItemInput" autocomplete="off" />
+        </label>
+        <div class="modal-quick-actions" id="editItemQuickActions" hidden></div>
+      </div>
+      <footer class="modal-foot modal-foot-split">
+        <button type="button" class="btn-quiet btn-danger" id="btnEditItemDelete" hidden>Eliminar</button>
+        <div class="modal-foot-right">
+          <button type="button" class="btn-quiet" data-modal-close>Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar</button>
+        </div>
+      </footer>
+    </form>
+  </div>
+
+  <!-- Modal: Calendario e índice de folios -->
+  <div class="modal-backdrop" id="modalCalendar" hidden aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalCalendarTitle">
+      <header class="modal-head">
+        <div>
+          <p class="modal-kicker mono">Índice de folios</p>
+          <h2 class="modal-title" id="modalCalendarTitle">Calendario y búsqueda</h2>
+        </div>
+        <button type="button" class="modal-close" data-modal-close aria-label="Cerrar">×</button>
+      </header>
+      <div class="modal-body">
+        <div class="cal-toolbar">
+          <button type="button" class="icon-btn" id="btnCalPrevMonth" aria-label="Mes anterior">←</button>
+          <div class="cal-month-label" id="calMonthLabel">Diciembre 2026</div>
+          <button type="button" class="icon-btn" id="btnCalNextMonth" aria-label="Mes siguiente">→</button>
+          <button type="button" class="btn-quiet cal-today-btn mono" id="btnCalToday">Hoy</button>
+        </div>
+        <div class="cal-weekdays mono" aria-hidden="true">
+          <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend mono">
+          <span><i class="cal-dot dot-full"></i> 4/4</span>
+          <span><i class="cal-dot dot-mid"></i> 1–3/4</span>
+          <span><i class="cal-dot dot-note"></i> Con notas/agenda</span>
+          <span><i class="cal-dot dot-miss"></i> Doble fallo</span>
+        </div>
+
+        <div class="cal-search-block">
+          <label for="folioSearchInput" class="small-label">Buscar en prioridades, agenda y notas</label>
+          <input type="search" id="folioSearchInput" class="ruled-input" placeholder="Escribe una palabra clave…" autocomplete="off" />
+          <ul class="ruled-list compact-list cal-search-results" id="folioSearchResults"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Detalle rápido de día / ajuste de celda en Registro -->
+  <div class="modal-backdrop" id="modalDayDetail" hidden aria-hidden="true">
+    <div class="modal-sheet modal-compact" role="dialog" aria-modal="true" aria-labelledby="modalDayDetailTitle">
+      <header class="modal-head">
+        <div>
+          <p class="modal-kicker mono" id="modalDayDetailKicker">Folio</p>
+          <h2 class="modal-title" id="modalDayDetailTitle">Detalle del día</h2>
+        </div>
+        <button type="button" class="modal-close" data-modal-close aria-label="Cerrar">×</button>
+      </header>
+      <div class="modal-body" id="modalDayDetailBody"></div>
+      <footer class="modal-foot modal-foot-split">
+        <button type="button" class="btn-quiet" id="btnDayDetailOpenFolio">Abrir en Hoy →</button>
+        <button type="button" class="btn-primary" data-modal-close>Listo</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Modal: Duración personalizada del temporizador -->
+  <div class="modal-backdrop" id="modalCustomTimer" hidden aria-hidden="true">
+    <form class="modal-sheet modal-compact" id="customTimerForm" role="dialog" aria-modal="true" aria-labelledby="modalCustomTimerTitle">
+      <header class="modal-head">
+        <div>
+          <p class="modal-kicker mono">Reloj de enfoque</p>
+          <h2 class="modal-title" id="modalCustomTimerTitle">Duración personalizada</h2>
+        </div>
+        <button type="button" class="modal-close" data-modal-close aria-label="Cerrar">×</button>
+      </header>
+      <div class="modal-body modal-form-stack">
+        <label class="modal-field">
+          <span class="small-label">Minutos (1 a 180)</span>
+          <input type="number" min="1" max="180" step="1" class="ruled-input mono" id="customTimerMinutes" value="50" required />
+        </label>
+        <div class="tag-row">
+          <button type="button" class="tag-btn" data-custom-min="10">10 min</button>
+          <button type="button" class="tag-btn" data-custom-min="20">20 min</button>
+          <button type="button" class="tag-btn" data-custom-min="30">30 min</button>
+          <button type="button" class="tag-btn" data-custom-min="50">50 min</button>
+          <button type="button" class="tag-btn" data-custom-min="60">60 min</button>
+          <button type="button" class="tag-btn" data-custom-min="120">120 min</button>
+        </div>
+        <label class="modal-checkbox">
+          <input type="checkbox" id="customTimerIsBreak" />
+          <span>Es un bloque de descanso (no se suma a Enfoque)</span>
+        </label>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" class="btn-quiet" data-modal-close>Cancelar</button>
+        <button type="submit" class="btn-primary">Usar duración</button>
+      </footer>
+    </form>
+  </div>
+
+  <!-- Modal: Bloque de enfoque completado -->
+  <div class="modal-backdrop" id="modalFocusComplete" hidden aria-hidden="true">
+    <div class="modal-sheet modal-compact" role="dialog" aria-modal="true" aria-labelledby="modalFocusCompleteTitle">
+      <header class="modal-head">
+        <div>
+          <p class="modal-kicker mono" id="focusCompleteKicker">Campana</p>
+          <h2 class="modal-title" id="modalFocusCompleteTitle">Bloque completado</h2>
+        </div>
+        <button type="button" class="modal-close" data-modal-close aria-label="Cerrar">×</button>
+      </header>
+      <div class="modal-body modal-form-stack">
+        <p class="modal-text" id="focusCompleteSummary"></p>
+        <label class="modal-field" id="focusCompleteNoteWrap">
+          <span class="small-label">Nota breve de cierre (opcional)</span>
+          <input type="text" class="ruled-input" id="focusCompleteNote" placeholder="Qué avanzaste o dónde retomarlo…" autocomplete="off" />
+        </label>
+      </div>
+      <footer class="modal-foot modal-foot-wrap">
+        <button type="button" class="btn-quiet" id="btnFocusExtend5">+5 min</button>
+        <button type="button" class="btn-quiet" id="btnFocusStartBreak">Descanso 5 min</button>
+        <button type="button" class="btn-primary" id="btnFocusCompleteSave">Cerrar</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Modal: Selector rápido de estado de pilar -->
+  <div class="modal-backdrop" id="modalHabitState" hidden aria-hidden="true">
+    <div class="modal-sheet modal-compact" role="dialog" aria-modal="true" aria-labelledby="modalHabitStateTitle">
+      <header class="modal-head">
+        <div>
+          <p class="modal-kicker mono" id="modalHabitStateKicker">Pilar</p>
+          <h2 class="modal-title" id="modalHabitStateTitle">Elegir estado</h2>
+        </div>
+        <button type="button" class="modal-close" data-modal-close aria-label="Cerrar">×</button>
+      </header>
+      <div class="modal-body" id="modalHabitStateBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Guía rápida y atajos -->
+  <div class="modal-backdrop" id="modalHelp" hidden aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalHelpTitle">
+      <header class="modal-head">
+        <div>
+          <p class="modal-kicker mono">Manual breve</p>
+          <h2 class="modal-title" id="modalHelpTitle">Cómo usar CENTRO</h2>
+        </div>
+        <button type="button" class="modal-close" data-modal-close aria-label="Cerrar">×</button>
+      </header>
+      <div class="modal-body help-sections">
+        <div class="help-block">
+          <h3 class="col-title">Glifos del cuaderno</h3>
+          <dl class="help-dl">
+            <div><dt class="mono">○</dt><dd><strong>Pendiente:</strong> aún sin registrar en este día.</dd></div>
+            <div><dt class="mono">◐</dt><dd><strong>Piso mínimo:</strong> versión reducida para días difíciles; mantiene la continuidad.</dd></div>
+            <div><dt class="mono">●</dt><dd><strong>Estándar:</strong> cumplimiento pleno del pilar.</dd></div>
+            <div><dt class="mono glyph-warn">✕</dt><dd><strong>Doble fallo:</strong> dos días seguidos sin cumplir. Hoy basta sostener el piso mínimo.</dd></div>
+          </dl>
+        </div>
+
+        <div class="help-block">
+          <h3 class="col-title">Ritmo diario</h3>
+          <ul class="help-list">
+            <li><strong>Hoy:</strong> define tus 3 prioridades, anota compromisos con hora y marca tus 4 pilares. Toca la fecha para abrir el calendario y buscar folios.</li>
+            <li><strong>Enfoque:</strong> elige tu tarea #1, corre el reloj y estaciona distracciones en el margen.</li>
+            <li><strong>Cierre:</strong> antes de dormir, vacía la cabeza y deja listas las prioridades de mañana.</li>
+            <li><strong>Registro:</strong> toca cualquier casilla de la matriz de 14 días para inspeccionar o corregir ese folio.</li>
+          </ul>
+        </div>
+
+        <div class="help-block">
+          <h3 class="col-title">Atajos de teclado</h3>
+          <dl class="help-dl help-keys">
+            <div><dt class="mono">1 – 5</dt><dd>Cambiar entre Hoy, Enfoque, Cierre, Registro y Archivo.</dd></div>
+            <div><dt class="mono">← / →</dt><dd>En Hoy: día anterior o siguiente.</dd></div>
+            <div><dt class="mono">H</dt><dd>En Hoy: volver al folio de hoy.</dd></div>
+            <div><dt class="mono">Espacio</dt><dd>En Enfoque: iniciar o pausar el reloj.</dd></div>
+            <div><dt class="mono">?</dt><dd>Abrir esta guía.</dd></div>
+            <div><dt class="mono">Esc</dt><dd>Cerrar modal o salir de modo lectura.</dd></div>
+          </dl>
+        </div>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" class="btn-primary" data-modal-close>Entendido</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Notificación discreta en tinta (con soporte de Deshacer) -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toastMsg"></span>
+    <button type="button" class="toast-undo mono" id="btnToastUndo" hidden>Deshacer</button>
+  </div>
 
   <script src="./app.js"></script>
 </body>
