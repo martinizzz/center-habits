@@ -450,16 +450,28 @@
 
     const metaTheme = document.getElementById('metaThemeColor');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'noche' ? '#1B1A17' : '#FBF9F4');
+      metaTheme.setAttribute('content', theme === 'noche' ? '#191815' : '#FCFBF7');
     }
 
     const nextThemeLabel = theme === 'noche' ? 'Papel' : 'Noche';
     document.getElementById('labelTheme').textContent = nextThemeLabel;
     document.getElementById('btnArchiveTheme').textContent = `Cambiar a ${nextThemeLabel}`;
     document.getElementById('labelTexture').textContent = state.prefs.texture ? 'Textura' : 'Liso';
-    document.getElementById('btnArchiveTexture').textContent = state.prefs.texture ? 'Activada' : 'Desactivada';
-    document.getElementById('btnArchiveSound').textContent = state.prefs.sound ? 'Activada' : 'Silenciada';
-    document.getElementById('btnArchiveWake').textContent = state.prefs.wakeLock ? 'Activado' : 'Desactivado';
+
+    const moonIco = document.getElementById('themeIconMoon');
+    const sunIco = document.getElementById('themeIconSun');
+    if (moonIco && sunIco) {
+      moonIco.classList.toggle('hidden', theme === 'noche');
+      sunIco.classList.toggle('hidden', theme !== 'noche');
+    }
+
+    const setSwitch = (id, checked) => {
+      const el = document.getElementById(id);
+      if (el) el.setAttribute('aria-checked', checked ? 'true' : 'false');
+    };
+    setSwitch('btnArchiveTexture', !!state.prefs.texture);
+    setSwitch('btnArchiveSound', !!state.prefs.sound);
+    setSwitch('btnArchiveWake', !!state.prefs.wakeLock);
   }
 
   function updateLiveTimerIndicators() {
@@ -544,9 +556,17 @@
     const stdCount = HABITS.filter((h) => (day.habits[h.id].state || 0) === 2).length;
     const floorCount = HABITS.filter((h) => (day.habits[h.id].state || 0) === 1).length;
     const completedCount = stdCount + floorCount;
+    const ratio = completedCount / 4;
     document.getElementById('hoyScore').textContent = `${completedCount} / 4`;
     document.getElementById('hoyScoreDetail').textContent = `${stdCount}● · ${floorCount}◐`;
-    document.getElementById('hoyThreadFill').style.width = `${(completedCount / 4) * 100}%`;
+    document.getElementById('hoyThreadFill').style.width = `${ratio * 100}%`;
+
+    const hoyRing = document.getElementById('hoyRingProgress');
+    if (hoyRing) {
+      const circ = 2 * Math.PI * 16; // 100.53
+      hoyRing.style.strokeDasharray = circ.toFixed(2);
+      hoyRing.style.strokeDashoffset = (circ * (1 - ratio)).toFixed(2);
+    }
 
     // Aviso silencioso de continuidad
     const missedYesterday = HABITS.filter((h) => isDoubleMiss(selectedDayKey, h.id));
@@ -567,11 +587,12 @@
       const text = (day.priorities[i] || '').trim();
       const done = !!day.prioritiesDone[i];
       const li = document.createElement('li');
-      li.className = `ruled-item${done ? ' is-done' : ''}`;
+      li.className = `ruled-item${done ? ' is-done' : ''}${i === 0 ? ' is-priority-primary' : ''}`;
       li.innerHTML = `
         <button type="button" class="priority-check${done ? ' is-done' : ''}" data-pidx="${i}" aria-label="Marcar prioridad ${i + 1}">
           ${done ? '●' : '○'}
         </button>
+        <span class="font-mono text-[0.7rem] text-ink-faint pt-1.5 shrink-0 select-none">0${i + 1}</span>
         <span class="item-text is-editable${text ? '' : ' is-empty'}" data-edit-priority="${i}" role="button" tabindex="0" aria-label="Editar prioridad ${i + 1}">
           ${text ? escapeHtml(text) : (i === 0 ? 'Sin definir — toca para escribir tu #1' : 'Toca para añadir prioridad secundaria')}
           ${i === 0 ? '<span class="item-badge">90 min</span>' : ''}
@@ -629,7 +650,7 @@
       const subText = habitSubSummary(day, h.id);
 
       const row = document.createElement('div');
-      row.className = `ledger-row${isOpen ? ' is-open' : ''}`;
+      row.className = `ledger-row state-${st}${isOpen ? ' is-open' : ''}`;
       row.dataset.habit = h.id;
 
       const glyphChar = doubleMiss ? '✕' : GLYPHS[st];
@@ -850,28 +871,60 @@
     const rem = getRemainingSeconds();
     const dur = Math.max(60, state.timer.durationSec);
     const elapsed = Math.max(0, dur - rem);
-    const pct = Math.min(100, (elapsed / dur) * 100);
+    const progress = Math.min(1, Math.max(0, elapsed / dur));
+    const pct = progress * 100;
 
     document.getElementById('timerClock').textContent = formatClock(rem);
     document.getElementById('timerThreadFill').style.width = `${pct.toFixed(2)}%`;
 
-    const toggleBtn = document.getElementById('btnTimerToggle');
+    const timerRing = document.getElementById('timerRingProgress');
+    if (timerRing) {
+      const circ = 2 * Math.PI * 116; // 728.85
+      timerRing.style.strokeDasharray = circ.toFixed(2);
+      timerRing.style.strokeDashoffset = (circ * progress).toFixed(2);
+    }
+
+    const dialCaption = document.getElementById('timerDialCaption');
+    if (dialCaption) {
+      dialCaption.textContent = isBreak
+        ? 'Descanso breve'
+        : state.timer.status === 'running'
+          ? 'En curso'
+          : state.timer.status === 'paused'
+            ? 'En pausa'
+            : state.timer.status === 'done'
+              ? 'Completado'
+              : 'Enfoque puro';
+    }
+
+    const toggleLabel = document.getElementById('timerToggleLabel');
+    const toggleIcon = document.getElementById('timerToggleIcon');
     const statusEl = document.getElementById('timerStatus');
     const logBtn = document.getElementById('btnTimerLog');
+    const setPlayIcon = (isPause) => {
+      if (!toggleIcon) return;
+      toggleIcon.innerHTML = isPause
+        ? '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'
+        : '<path d="M8 5.5v13l11-6.5L8 5.5Z"/>';
+    };
 
     if (state.timer.status === 'running') {
-      toggleBtn.textContent = 'Pausar';
+      toggleLabel.textContent = 'Pausar';
+      setPlayIcon(true);
       statusEl.textContent = isBreak
         ? 'Descanso breve · estírate, hidrátate y descansa la vista.'
         : 'Bloque en curso · una sola ventana, celular fuera.';
     } else if (state.timer.status === 'paused') {
-      toggleBtn.textContent = 'Continuar';
+      toggleLabel.textContent = 'Continuar';
+      setPlayIcon(false);
       statusEl.textContent = `En pausa · ${Math.round(elapsed / 60)} min transcurridos.`;
     } else if (state.timer.status === 'done') {
-      toggleBtn.textContent = isBreak ? 'Iniciar otro descanso' : 'Iniciar otro bloque';
+      toggleLabel.textContent = isBreak ? 'Iniciar otro descanso' : 'Iniciar otro bloque';
+      setPlayIcon(false);
       statusEl.textContent = isBreak ? 'Descanso terminado · listo para volver.' : 'Bloque completado y registrado.';
     } else {
-      toggleBtn.textContent = isBreak ? 'Iniciar descanso' : 'Iniciar bloque';
+      toggleLabel.textContent = isBreak ? 'Iniciar descanso' : 'Iniciar bloque';
+      setPlayIcon(false);
       const minDur = Math.round(dur / 60);
       statusEl.textContent = isBreak
         ? `Listo · ${minDur} min de descanso`
@@ -1035,9 +1088,15 @@
       } else {
         if (activeTab === 'enfoque') {
           const dur = Math.max(60, state.timer.durationSec);
-          const pct = Math.min(100, ((dur - rem) / dur) * 100);
+          const progress = Math.min(1, Math.max(0, (dur - rem) / dur));
           document.getElementById('timerClock').textContent = formatClock(rem);
-          document.getElementById('timerThreadFill').style.width = `${pct.toFixed(2)}%`;
+          document.getElementById('timerThreadFill').style.width = `${(progress * 100).toFixed(2)}%`;
+          const timerRing = document.getElementById('timerRingProgress');
+          if (timerRing) {
+            const circ = 2 * Math.PI * 116;
+            timerRing.style.strokeDasharray = circ.toFixed(2);
+            timerRing.style.strokeDashoffset = (circ * progress).toFixed(2);
+          }
         }
         updateLiveTimerIndicators();
       }
@@ -1705,15 +1764,27 @@
     document.getElementById('pwaSecureStatus').textContent = window.isSecureContext ? 'HTTPS / localhost' : 'No seguro (requiere HTTPS)';
 
     const swEl = document.getElementById('pwaSwStatus');
+    const swDot = document.getElementById('pwaSwDot');
+    const setDot = (mode) => {
+      if (!swDot) return;
+      swDot.className = 'w-2 h-2 rounded-full';
+      if (mode === 'ok') swDot.classList.add('bg-accent');
+      else if (mode === 'warn') swDot.classList.add('bg-warn');
+      else swDot.classList.add('bg-ink-faint');
+    };
     if (!('serviceWorker' in navigator)) {
       swEl.textContent = 'No soportado';
+      setDot('warn');
     } else if (navigator.serviceWorker.controller) {
       swEl.textContent = 'Activo (offline listo)';
+      setDot('ok');
     } else {
       navigator.serviceWorker.getRegistration().then((reg) => {
         swEl.textContent = reg ? 'Registrado' : 'Pendiente';
+        setDot(reg ? 'ok' : 'idle');
       }).catch(() => {
         swEl.textContent = 'No disponible';
+        setDot('warn');
       });
     }
 

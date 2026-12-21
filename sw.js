@@ -1,7 +1,8 @@
-const CACHE_VERSION = 'centro-v1.1.0';
+const CACHE_VERSION = 'centro-v2.0.0';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './tailwind.css',
   './styles.css',
   './app.js',
   './manifest.webmanifest',
